@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <title>Chemistry Dept Timings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --accent: #0f766e; /* Corporate Teal/Green */
+            --accent-hover: #0d9488;
+            --border-light: #e5e7eb;
+            --break-bg: #fff1f2;
+            --break-text: #be123c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Banner & Header Styles */
+        .banner-container {
+            width: 100%;
+            background: #000000; 
+            text-align: center;
+            border-bottom: 3px solid var(--accent);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .banner-img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            max-height: 140px;
+            object-fit: contain;
+        }
+
+        header {
+            padding: 1.5rem 1.5rem 1rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Tabs Styles */
+        .tabs-container {
+            padding: 0 1rem;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.25rem;
+            background: #e5e7eb;
+            border-radius: 99px;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.75rem 1rem;
+            border-radius: 99px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--accent);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Content & Cards */
+        .content-container {
+            flex: 1;
+            padding: 0 1rem 2rem;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .schedule-card {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        .schedule-card.active {
+            display: block;
+        }
+
+        /* Table Styles */
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            text-align: left;
+            padding-bottom: 1rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .schedule-table td {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .hour-col {
+            font-weight: 800;
+            color: var(--accent);
+            width: 30%;
+        }
+
+        .time-col {
+            text-align: right;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        .break-row td {
+            background: var(--break-bg);
+            color: var(--break-text);
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            padding: 0.85rem;
+            border-radius: 8px;
+            border: none;
+        }
+
+        /* Minimal Corporate Footer */
+        footer {
+            background: transparent;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            border-top: 1px solid var(--border-light); /* Adds the partition */
+            margin-top: auto; /* Pushes footer to the bottom */
+        }
+
+        footer strong {
+            display: block;
+            color: var(--text-main);
+            font-size: 1rem;
+            margin: 0.4rem 0;
+            font-weight: 700;
+        }
+
+        footer .college-name {
+            color: var(--accent); 
+            font-weight: 600;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+  
+    <header>
+        <h1>The New College</h1>
+        <h3>Academic Class Schedule</h3>     
+        <p>Interactive Timetable</p>
+    </header>
+
+    <div class="tabs-container">
+        <!-- Reordered Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showSchedule('mon-thu', this)">Mon - Thu</button>
+            <button class="tab-btn" onclick="showSchedule('friday', this)">Friday</button>
+            <button class="tab-btn" onclick="showSchedule('saturday', this)">Saturday</button>
+            <button class="tab-btn" onclick="showSchedule('ramzan', this)">Ramzan</button>
+        </div>
+    </div>
+
+    <div class="content-container">
+        <!-- Monday to Thursday -->
+        <div id="mon-thu" class="schedule-card active">
+            <table class="schedule-table">
+                <tr><th>Period</th><th style="text-align: right;">Time</th></tr>
+                <tr><td class="hour-col">I</td><td class="time-col">8.30 - 9.30</td></tr>
+                <tr><td class="hour-col">II</td><td class="time-col">9.30 - 10.30</td></tr>
+                <tr><td class="hour-col">III</td><td class="time-col">10.30 - 11.30</td></tr>
+                <tr class="break-row"><td colspan="2">BREAK (11.30 - 11.45)</td></tr>
+                <tr><td class="hour-col">IV</td><td class="time-col">11.45 - 12.40</td></tr>
+                <tr><td class="hour-col">V</td><td class="time-col">12.40 - 1.30</td></tr>
+            </table>
+        </div>
+
+        <!-- Friday -->
+        <div id="friday" class="schedule-card">
+            <table class="schedule-table">
+                <tr><th>Hours</th><th style="text-align: right;">Timing</th></tr>
+                <tr><td class="hour-col">I</td><td class="time-col">8.30 - 9.20</td></tr>
+                <tr><td class="hour-col">II</td><td class="time-col">9.20 - 10.10</td></tr>
+                <tr><td class="hour-col">III</td><td class="time-col">10.10 - 11.00</td></tr>
+                <tr class="break-row"><td colspan="2">NO BREAK</td></tr>
+                <tr><td class="hour-col">IV</td><td class="time-col">11.00 - 11.50</td></tr>
+                <tr><td class="hour-col">V</td><td class="time-col">11.50 - 12.40</td></tr>
+            </table>
+        </div>
+
+        <!-- Saturday -->
+        <div id="saturday" class="schedule-card">
+            <table class="schedule-table">
+                <tr><th>Hours</th><th style="text-align: right;">Timing</th></tr>
+                <tr><td class="hour-col">I</td><td class="time-col">9.00 - 9.50</td></tr>
+                <tr><td class="hour-col">II</td><td class="time-col">9.50 - 10.40</td></tr>
+                <tr><td class="hour-col">III</td><td class="time-col">10.40 - 11.30</td></tr>
+                <tr class="break-row"><td colspan="2">BREAK —</td></tr>
+                <tr><td class="hour-col">IV</td><td class="time-col">11.30 - 12.20</td></tr>
+                <tr><td class="hour-col">V</td><td class="time-col">12.20 - 1.10</td></tr>
+            </table>
+        </div>
+
+        <!-- Ramzan -->
+        <div id="ramzan" class="schedule-card">
+            <table class="schedule-table">
+                <tr><th>Hours</th><th style="text-align: right;">Timing</th></tr>
+                <tr><td class="hour-col">I</td><td class="time-col">9.00 - 9.50</td></tr>
+                <tr><td class="hour-col">II</td><td class="time-col">9.50 - 10.40</td></tr>
+                <tr><td class="hour-col">III</td><td class="time-col">10.40 - 11.30</td></tr>
+                <tr class="break-row"><td colspan="2">NO BREAK</td></tr>
+                <tr><td class="hour-col">IV</td><td class="time-col">11.30 - 12.15</td></tr>
+                <tr><td class="hour-col">V</td><td class="time-col">12.15 - 1.00</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Minimal Footer -->
+    <footer>
+        Created by
+        <strong>PG and Research Department of Chemistry</strong>
+        <span class="college-name">The New College, Chennai</span>
+    </footer>
+
+    <!-- Service Worker Registration Script for PWA -->
+    <script>
+        function showSchedule(id, btnElement) {
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            btnElement.classList.add('active');
+
+            // Hide all schedules
+            document.querySelectorAll('.schedule-card').forEach(card => {
+                card.classList.remove('active');
+                card.style.animation = 'none';
+                card.offsetHeight; /* trigger reflow */
+                card.style.animation = null; 
+            });
+
+            // Show selected schedule
+            document.getElementById(id).classList.add('active');
+        }
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
